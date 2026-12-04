@@ -11,6 +11,12 @@ updates:
       typescript-eslint:
         patterns:
           - '@typescript-eslint/*'
+    ignore:
+      # eslint-plugin-import (2.32.0) only supports eslint <=9; drop this once it supports 10
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /docs
     schedule:
