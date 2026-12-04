@@ -31,3 +31,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      codeql: # init and analyze must run the same version
+        patterns:
+          - 'github/codeql-action*'
