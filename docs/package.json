@@ -29,7 +29,7 @@
     "@docusaurus/types": "3.10.2",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "typedoc": "^0.28.20",
-    "typescript": "~5.6.2"
+    "typescript": "~6.0.3"
   },
   "browserslist": {
     "production": [
@@ -45,5 +45,12 @@
   },
   "engines": {
     "node": ">=18.0"
+  },
+  "overrides": {
+    "tinypool": "^2.2.0",
+    "websocket-driver": "^0.8.3",
+    "serialize-javascript": "^7.1.5",
+    "uuid@<11.1.1": "^11.1.1",
+    "minimatch@>=7": "^11.0.10"
   }
 }
