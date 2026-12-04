@@ -86,5 +86,10 @@
   "bugs": {
     "url": "https://github.com/The-Node-Forge/url-validator/issues"
   },
-  "homepage": "https://the-node-forge.github.io/url-validator/"
+  "homepage": "https://the-node-forge.github.io/url-validator/",
+  "overrides": {
+    "glob": "^14.0.7",
+    "minimatch@>=7": "^11.0.10",
+    "brace-expansion@1": "^1.1.22"
+  }
 }
