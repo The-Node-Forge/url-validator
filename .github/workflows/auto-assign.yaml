@@ -1,33 +1,46 @@
-name: Auto Assign to Creator
+name: Auto Assign
 
 on:
   issues:
     types: [opened]
-  pull_request:
+  # Safe: this job never checks out or runs PR code. Needed so fork PRs get a writable token.
+  pull_request_target:
     types: [opened]
 
 jobs:
   auto_assign:
-    # Assigning Dependabot PRs to their creator fails with a 403
+    # bots can't be assigned; the API returns 403 for dependabot[bot]
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      MAINTAINER: Lanny-MacMillan
     permissions:
       issues: write
       pull-requests: write
 
     steps:
-      - name: Auto-assign Issue or PR to creator
+      - name: Assign issues to the maintainer and PRs to their author
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const payload = context.payload;
-            const creator = payload.issue ? payload.issue.user.login : payload.pull_request.user.login;
-            const issue_number = payload.issue ? payload.issue.number : payload.pull_request.number;
+            const { owner, repo } = context.repo;
+            const item = context.payload.issue ?? context.payload.pull_request;
+            let assignee = process.env.MAINTAINER;
 
-            github.rest.issues.addAssignees({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issue_number,
-              assignees: [creator]
+            if (context.payload.pull_request) {
+              try {
+                await github.rest.issues.checkUserCanBeAssigned({ owner, repo, assignee: item.user.login });
+                assignee = item.user.login;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+
+            await github.rest.issues.addAssignees({
+              owner,
+              repo,
+              issue_number: item.number,
+              assignees: [assignee],
             });
